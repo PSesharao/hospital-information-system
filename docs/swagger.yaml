@@ -1,0 +1,358 @@
+basePath: /
+definitions:
+  handlers.CreateStaffRequest:
+    properties:
+      hospital:
+        example: General Hospital
+        type: string
+      password:
+        example: password123
+        minLength: 6
+        type: string
+      username:
+        example: doctor1
+        type: string
+    required:
+    - hospital
+    - password
+    - username
+    type: object
+  handlers.ErrorResponse:
+    properties:
+      error:
+        example: Invalid request
+        type: string
+    type: object
+  handlers.HospitalAPatient:
+    properties:
+      date_of_birth:
+        example: "1990-01-01T00:00:00Z"
+        type: string
+      email:
+        example: john.doe@hospitala.com
+        type: string
+      first_name_en:
+        example: John
+        type: string
+      first_name_th:
+        example: จอห์น
+        type: string
+      gender:
+        example: M
+        type: string
+      last_name_en:
+        example: Doe
+        type: string
+      last_name_th:
+        example: โด
+        type: string
+      middle_name_en:
+        example: Michael
+        type: string
+      middle_name_th:
+        example: ไมเคิล
+        type: string
+      national_id:
+        example: "1234567890123"
+        type: string
+      passport_id:
+        example: P123456789
+        type: string
+      patient_hn:
+        example: HN001
+        type: string
+      phone_number:
+        example: "0812345678"
+        type: string
+    type: object
+  handlers.HospitalInfo:
+    properties:
+      id:
+        example: 1
+        type: integer
+      name:
+        example: General Hospital
+        type: string
+    type: object
+  handlers.LoginRequest:
+    properties:
+      hospital:
+        example: General Hospital
+        type: string
+      password:
+        example: password123
+        type: string
+      username:
+        example: doctor1
+        type: string
+    required:
+    - hospital
+    - password
+    - username
+    type: object
+  handlers.LoginResponse:
+    properties:
+      message:
+        example: Login successful
+        type: string
+      staff:
+        $ref: '#/definitions/handlers.StaffResponse'
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+    type: object
+  handlers.PatientSearchResponse:
+    properties:
+      count:
+        example: 5
+        type: integer
+      hospital:
+        $ref: '#/definitions/handlers.HospitalInfo'
+      patients:
+        items:
+          $ref: '#/definitions/models.Patient'
+        type: array
+    type: object
+  handlers.StaffResponse:
+    properties:
+      hospital_id:
+        example: 1
+        type: integer
+      hospital_name:
+        example: General Hospital
+        type: string
+      id:
+        example: 1
+        type: integer
+      username:
+        example: doctor1
+        type: string
+    type: object
+  models.Patient:
+    properties:
+      created_at:
+        type: string
+      date_of_birth:
+        type: string
+      email:
+        type: string
+      first_name_en:
+        type: string
+      first_name_th:
+        type: string
+      gender:
+        type: string
+      hospital_id:
+        type: integer
+      id:
+        type: integer
+      last_name_en:
+        type: string
+      last_name_th:
+        type: string
+      middle_name_en:
+        type: string
+      middle_name_th:
+        type: string
+      national_id:
+        type: string
+      passport_id:
+        type: string
+      patient_hn:
+        type: string
+      phone_number:
+        type: string
+      updated_at:
+        type: string
+    type: object
+host: localhost
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: A middleware system for searching and displaying patient information
+    from Hospital Information Systems (HIS).
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: Hospital Information System API
+  version: "1.0"
+paths:
+  /hospital-{hospital}/patient/search/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve patient information from external hospital system by national
+        ID or passport ID
+      parameters:
+      - description: Hospital identifier (a, b, c, etc.)
+        example: '"a"'
+        in: path
+        name: hospital
+        required: true
+        type: string
+      - description: Patient National ID or Passport ID
+        example: '"1234567890123"'
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Patient found
+          schema:
+            $ref: '#/definitions/handlers.HospitalAPatient'
+        "404":
+          description: Hospital or patient not found
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Get patient from external hospital API
+      tags:
+      - External Hospital API
+  /patient/search:
+    get:
+      consumes:
+      - application/json
+      description: Search patients within the authenticated staff's hospital using
+        various filters
+      parameters:
+      - description: National ID
+        in: query
+        name: national_id
+        type: string
+      - description: Passport ID
+        in: query
+        name: passport_id
+        type: string
+      - description: First name (Thai or English)
+        in: query
+        name: first_name
+        type: string
+      - description: Middle name (Thai or English)
+        in: query
+        name: middle_name
+        type: string
+      - description: Last name (Thai or English)
+        in: query
+        name: last_name
+        type: string
+      - description: Date of birth (YYYY-MM-DD)
+        in: query
+        name: date_of_birth
+        type: string
+      - description: Phone number
+        in: query
+        name: phone_number
+        type: string
+      - description: Email address
+        in: query
+        name: email
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Patients found
+          schema:
+            $ref: '#/definitions/handlers.PatientSearchResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Search patients
+      tags:
+      - Patient
+  /staff/create:
+    post:
+      consumes:
+      - application/json
+      description: Create a new staff member with username, password, and hospital
+      parameters:
+      - description: Staff creation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateStaffRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Staff created successfully
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "404":
+          description: Hospital not found
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "409":
+          description: Username already exists
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Create a new staff member
+      tags:
+      - Staff
+  /staff/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate staff member and return JWT token
+      parameters:
+      - description: Login request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Login successful
+          schema:
+            $ref: '#/definitions/handlers.LoginResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Staff login
+      tags:
+      - Staff
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
