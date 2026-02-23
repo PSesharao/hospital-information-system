@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
 
 	"hospital-information-system/config"
@@ -12,17 +13,47 @@ import (
 )
 
 type CreateStaffRequest struct {
-	Username string `json:"username" binding:"required"`
-	Password string `json:"password" binding:"required,min=6"`
-	Hospital string `json:"hospital" binding:"required"`
+	Username string `json:"username" binding:"required" example:"doctor1"`
+	Password string `json:"password" binding:"required,min=6" example:"password123"`
+	Hospital string `json:"hospital" binding:"required" example:"General Hospital"`
 }
 
 type LoginRequest struct {
-	Username string `json:"username" binding:"required"`
-	Password string `json:"password" binding:"required"`
-	Hospital string `json:"hospital" binding:"required"`
+	Username string `json:"username" binding:"required" example:"doctor1"`
+	Password string `json:"password" binding:"required" example:"password123"`
+	Hospital string `json:"hospital" binding:"required" example:"General Hospital"`
 }
 
+type StaffResponse struct {
+	ID           uint   `json:"id" example:"1"`
+	Username     string `json:"username" example:"doctor1"`
+	HospitalID   uint   `json:"hospital_id" example:"1"`
+	HospitalName string `json:"hospital_name" example:"General Hospital"`
+}
+
+type LoginResponse struct {
+	Message string        `json:"message" example:"Login successful"`
+	Token   string        `json:"token" example:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."`
+	Staff   StaffResponse `json:"staff"`
+}
+
+type ErrorResponse struct {
+	Error string `json:"error" example:"Invalid request"`
+}
+
+// CreateStaff godoc
+// @Summary Create a new staff member
+// @Description Create a new staff member with username, password, and hospital
+// @Tags Staff
+// @Accept json
+// @Produce json
+// @Param request body CreateStaffRequest true "Staff creation request"
+// @Success 201 {object} map[string]interface{} "Staff created successfully"
+// @Failure 400 {object} ErrorResponse "Bad request"
+// @Failure 404 {object} ErrorResponse "Hospital not found"
+// @Failure 409 {object} ErrorResponse "Username already exists"
+// @Failure 500 {object} ErrorResponse "Internal server error"
+// @Router /staff/create [post]
 func CreateStaff(c *gin.Context) {
 	var req CreateStaffRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -66,13 +97,26 @@ func CreateStaff(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{
 		"message": "Staff created successfully",
 		"staff": gin.H{
-			"id":          staff.ID,
-			"username":    staff.Username,
-			"hospital_id": staff.HospitalID,
+			"id":            staff.ID,
+			"username":      staff.Username,
+			"hospital_id":   staff.HospitalID,
+			"hospital_name": hospital.Name,
 		},
 	})
 }
 
+// LoginStaff godoc
+// @Summary Staff login
+// @Description Authenticate staff member and return JWT token
+// @Tags Staff
+// @Accept json
+// @Produce json
+// @Param request body LoginRequest true "Login request"
+// @Success 200 {object} LoginResponse "Login successful"
+// @Failure 400 {object} ErrorResponse "Bad request"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 500 {object} ErrorResponse "Internal server error"
+// @Router /staff/login [post]
 func LoginStaff(c *gin.Context) {
 	var req LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -83,20 +127,20 @@ func LoginStaff(c *gin.Context) {
 	// Find hospital
 	var hospital models.Hospital
 	if err := config.DB.Where("name = ?", req.Hospital).First(&hospital).Error; err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": fmt.Sprintf("Hospital '%s' does not exist", req.Hospital)})
 		return
 	}
 
 	// Find staff
 	var staff models.Staff
 	if err := config.DB.Where("username = ? AND hospital_id = ?", req.Username, hospital.ID).First(&staff).Error; err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": fmt.Sprintf("Staff '%s' does not exist in %s", req.Username, req.Hospital)})
 		return
 	}
 
 	// Verify password
 	if err := bcrypt.CompareHashAndPassword([]byte(staff.PasswordHash), []byte(req.Password)); err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid password"})
 		return
 	}
 
@@ -111,9 +155,10 @@ func LoginStaff(c *gin.Context) {
 		"message": "Login successful",
 		"token":   token,
 		"staff": gin.H{
-			"id":          staff.ID,
-			"username":    staff.Username,
-			"hospital_id": staff.HospitalID,
+			"id":            staff.ID,
+			"username":      staff.Username,
+			"hospital_id":   staff.HospitalID,
+			"hospital_name": hospital.Name,
 		},
 	})
 }
