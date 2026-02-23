@@ -15,20 +15,20 @@ import (
 type CreateStaffRequest struct {
 	Username string `json:"username" binding:"required" example:"doctor1"`
 	Password string `json:"password" binding:"required,min=6" example:"password123"`
-	Hospital string `json:"hospital" binding:"required" example:"General Hospital"`
+	Hospital string `json:"hospital" binding:"required" example:"Hospital A"`
 }
 
 type LoginRequest struct {
 	Username string `json:"username" binding:"required" example:"doctor1"`
 	Password string `json:"password" binding:"required" example:"password123"`
-	Hospital string `json:"hospital" binding:"required" example:"General Hospital"`
+	Hospital string `json:"hospital" binding:"required" example:"Hospital A"`
 }
 
 type StaffResponse struct {
 	ID           uint   `json:"id" example:"1"`
 	Username     string `json:"username" example:"doctor1"`
 	HospitalID   uint   `json:"hospital_id" example:"1"`
-	HospitalName string `json:"hospital_name" example:"General Hospital"`
+	HospitalName string `json:"hospital_name" example:"Hospital A"`
 }
 
 type LoginResponse struct {

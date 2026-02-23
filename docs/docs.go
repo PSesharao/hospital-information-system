@@ -290,7 +290,7 @@ const docTemplate = `{
             "properties": {
                 "hospital": {
                     "type": "string",
-                    "example": "General Hospital"
+                    "example": "Hospital A"
                 },
                 "password": {
                     "type": "string",
@@ -378,7 +378,7 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string",
-                    "example": "General Hospital"
+                    "example": "Hospital A"
                 }
             }
         },
@@ -392,7 +392,7 @@ const docTemplate = `{
             "properties": {
                 "hospital": {
                     "type": "string",
-                    "example": "General Hospital"
+                    "example": "Hospital A"
                 },
                 "password": {
                     "type": "string",
@@ -447,7 +447,7 @@ const docTemplate = `{
                 },
                 "hospital_name": {
                     "type": "string",
-                    "example": "General Hospital"
+                    "example": "Hospital A"
                 },
                 "id": {
                     "type": "integer",

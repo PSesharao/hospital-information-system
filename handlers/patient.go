@@ -29,7 +29,7 @@ type PatientSearchResponse struct {
 
 type HospitalInfo struct {
 	ID   uint   `json:"id" example:"1"`
-	Name string `json:"name" example:"General Hospital"`
+	Name string `json:"name" example:"Hospital A"`
 }
 
 // SearchPatients godoc
