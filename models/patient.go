@@ -27,7 +27,7 @@ type Patient struct {
 	DeletedAt    gorm.DeletedAt `gorm:"index" json:"-"`
 
 	// Relationships
-	Hospital Hospital `gorm:"foreignKey:HospitalID;constraint:OnDelete:CASCADE" json:"hospital"`
+	Hospital Hospital `gorm:"foreignKey:HospitalID;constraint:OnDelete:CASCADE" json:"-"`
 }
 
 // Add composite indexes for optimized queries
