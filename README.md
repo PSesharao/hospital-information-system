@@ -19,6 +19,10 @@ docker-compose up --build
    - **API**: `http://localhost`
    - **Swagger Documentation**: `http://localhost/swagger/index.html`
 
+## ER Diagram
+
+![ER Diagram](assets/er-diagram.png)
+
 ## API Usage
 
 ### Authentication Flow
